@@ -69,4 +69,19 @@ test.describe('AI-assistant instructions', () => {
     await expect(tip).toBeVisible()
     await expect(tip.locator('a[href="llms.txt"]')).toHaveCount(1)
   })
+
+  test('"Copy prompt for AI" puts a usable, self-contained prompt on the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto(BASE)
+    await page.locator('.ai-tip .btn', { hasText: 'Copy prompt for AI' }).click()
+    await expect(page.locator('.toast.up')).toContainText('Prompt copied')
+
+    const clip = await page.evaluate(() => navigator.clipboard.readText())
+    // The prompt must be usable without the assistant fetching anything: it has
+    // the base URL, the #list= hash, the grammar, and the encoding rules inline.
+    expect(clip).toContain('https://bryanhirsch.github.io/meals-and-groceries/#list=')
+    expect(clip).toContain('Name | quantity | note')
+    expect(clip).toContain('%0A')
+    expect(clip).toContain('What I want on the list:')
+  })
 })

@@ -50,13 +50,38 @@ Feta | 5 oz
 
 ### For AI assistants
 
-Give an assistant the app URL and it can generate a **share link** that loads a
-list for you — nothing changes until you open the link and pick Replace or Add.
-The machine-readable spec lives at
-[`public/llms.txt`](public/llms.txt) (served at
-`https://bryanhirsch.github.io/meals-and-groceries/llms.txt`), and the same
-guidance is embedded in the page's HTML (`<meta>` + `<noscript>`) so a plain
-fetch of the URL is self-describing. See the format below.
+An assistant can build a **share link** that loads a list for you — nothing
+changes until you open the link and pick Replace or Add.
+
+**Best way: hand it the prompt, don't ask it to visit the site.** Pasting the
+bare app URL usually fails — many assistants won't open a `github.io` link (they
+assume it needs GitHub access) and never read the site's notes. Instead paste
+this self-contained prompt (it's also one click from the **"Copy prompt for AI"**
+button in the app) and fill in the last line:
+
+```text
+You're helping me fill a grocery-list web app. You can't open or control the app — just give me a share LINK that I'll click to load the list.
+
+Build the link:
+1. Start with: https://bryanhirsch.github.io/meals-and-groceries/#list=
+2. Write the list as plain text:
+   • Section header = a line ending in a colon, e.g. "Produce:"
+   • Item = its own line: Name | quantity | note  (quantity and note optional — "Eggs" or "Eggs | 1 dozen" both work)
+   • Blank line between sections
+3. URL-encode that whole list text and put it right after #list= (space → %20, line break → %0A, | → %7C, : → %3A)
+4. Optional: add &title=...&range=... (URL-encoded) for a heading + dates
+
+Reply with the finished link as one clickable URL, nothing else.
+
+What I want on the list: tacos for 4 and a big green salad
+```
+
+If your assistant *does* have web browsing on, this also works:
+_"Fetch `https://bryanhirsch.github.io/meals-and-groceries/llms.txt` and follow
+it to build me a grocery share link for &lt;…&gt;."_ The same spec lives at
+[`public/llms.txt`](public/llms.txt) and is embedded in the page's HTML
+(`<meta>` + `<noscript>`) for assistants that read it. The link format is
+detailed below.
 
 ### Sharing / importing via URL
 
