@@ -3,6 +3,7 @@ import { DEFAULT_LIST, BLANK_SECTIONS } from './defaultList.js'
 import { loadState, saveState, clearStorage, uid } from './storage.js'
 import { parseList } from './parseList.js'
 import { readShareHash, buildShareUrl, mergeSections, stripHash } from './shareLink.js'
+import { AI_PROMPT } from './aiPrompt.js'
 import EditableText from './EditableText.jsx'
 import ItemForm from './ItemForm.jsx'
 import ItemRow from './ItemRow.jsx'
@@ -152,6 +153,16 @@ export default function App() {
     }
   }
 
+  async function copyAiPrompt() {
+    try {
+      await navigator.clipboard.writeText(AI_PROMPT)
+      showToast('Prompt copied — paste it into any AI')
+    } catch {
+      // Clipboard blocked — show the prompt so it can be copied by hand.
+      window.prompt('Copy this prompt for your AI assistant:', AI_PROMPT)
+    }
+  }
+
   const allItems = state.sections.flatMap((s) => s.items)
   const doneCount = allItems.filter((i) => i.done).length
   const sharedItemCount = shared ? shared.sections.reduce((n, s) => n + s.items.length, 0) : 0
@@ -257,11 +268,17 @@ export default function App() {
         <button className="btn danger" onClick={clearList}>Clear list</button>
       </div>
 
-      <p className="ai-tip">
-        Tip: ask Claude (or any AI assistant) to turn a recipe or meal plan into a
-        share link for this app — point it at this page or its{' '}
-        <a href="llms.txt">llms.txt</a>.
-      </p>
+      <div className="ai-tip">
+        <p>
+          Want an AI to build your list? Copy the ready-made prompt, paste it into
+          Claude or ChatGPT, and add what you want — it hands back a link you open here.
+        </p>
+        <button className="btn ghost" onClick={copyAiPrompt}>Copy prompt for AI</button>
+        <span className="ai-tip-note">
+          (Pasting the bare page URL often won&rsquo;t work — assistants won&rsquo;t open it.
+          Details in <a href="llms.txt">llms.txt</a>.)
+        </span>
+      </div>
 
       <details className="load">
         <summary>Load a new list</summary>
