@@ -86,6 +86,33 @@ Feta | 5 oz
 - **The data is small.** Compactness (base64's main draw) doesn't matter for a
   grocery list; readability and reuse do.
 
+Example usage — this link (readable at a glance) opens the app and offers to
+load a 6-item "Taco night" list:
+
+```
+https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0AAvocado+%7C+3%0ALime+%7C+2+%7C+for+the+crema%0ACilantro+%7C+1+bunch%0A%0AMeat%3A%0AGround+beef+%7C+1+lb%0A%0APantry%3A%0ATaco+shells+%7C+1+box%0ABlack+beans+%7C+1+can&title=Taco+night&range=Fri
+```
+
+which is just this text, URL-encoded in the hash:
+
+```
+Produce:
+Avocado | 3
+Lime | 2 | for the crema
+Cilantro | 1 bunch
+
+Meat:
+Ground beef | 1 lb
+
+Pantry:
+Taco shells | 1 box
+Black beans | 1 can
+```
+
+Add `&mode=append` to pre-express "add to my list" instead of replacing. More
+runnable examples are in the [README](README.md#try-it--example-links), and the
+full assistant-facing spec is in [`public/llms.txt`](public/llms.txt).
+
 Trade-offs we accepted on purpose:
 - The format is **not lossless for arbitrary structure** — it carries section
   names + `name | qty | note`, nothing more.

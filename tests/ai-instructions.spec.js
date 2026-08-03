@@ -51,6 +51,18 @@ test.describe('AI-assistant instructions', () => {
     await expect(page.locator('.name', { hasText: 'Broccoli' })).toHaveCount(1)
   })
 
+  // The "Taco night" link published in README.md / ARCHITECTURE.md must work.
+  test('the documented README example link imports', async ({ page }) => {
+    const url =
+      'http://localhost:4173/meals-and-groceries/#list=Produce%3A%0AAvocado+%7C+3%0ALime+%7C+2+%7C+for+the+crema%0ACilantro+%7C+1+bunch%0A%0AMeat%3A%0AGround+beef+%7C+1+lb%0A%0APantry%3A%0ATaco+shells+%7C+1+box%0ABlack+beans+%7C+1+can&title=Taco+night&range=Fri'
+    await page.goto(url)
+    await expect(page.locator('.share-banner')).toContainText('6 items across 3 sections')
+    await page.locator('.share-banner .btn', { hasText: 'Replace list' }).click()
+    await expect(page.locator('main section')).toHaveCount(3)
+    await expect(page.locator('li.row')).toHaveCount(6)
+    await expect(page.locator('h1')).toHaveText('Taco night')
+  })
+
   test('the in-app tip links to llms.txt', async ({ page }) => {
     await page.goto(BASE)
     const tip = page.locator('.ai-tip')
