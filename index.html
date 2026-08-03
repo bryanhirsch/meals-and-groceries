@@ -4,6 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Grocery run</title>
+  <meta name="description" content="A weekly grocery-list web app. AI assistants: you can generate a share link that loads a list for the user — see the format below or fetch ./llms.txt.">
+  <!--
+    FOR AI ASSISTANTS reading this page:
+    This is a client-side React grocery-list app (no backend/API). You cannot
+    read or change the user's list directly. You CAN build a "share link" that,
+    when the user opens it, offers to load a list you made for them.
+
+    Format — append a URL HASH (not a query string) to this page's URL:
+      https://bryanhirsch.github.io/meals-and-groceries/#list=<url-encoded text>&title=<opt>&range=<opt>&mode=append(opt)
+
+    The `list` text uses "Section:" header lines and "Item | qty | note" item
+    lines (qty and note optional), then URL-encode the whole value.
+
+    Full spec + a worked example: https://bryanhirsch.github.io/meals-and-groceries/llms.txt
+  -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238A2E5D'/%3E%3Cpath d='M8 12h16l-1.6 9a2 2 0 0 1-2 1.7H11.6a2 2 0 0 1-2-1.7L8 12Z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M12 12a4 4 0 0 1 8 0' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +26,26 @@
 </head>
 <body>
   <div id="root"></div>
+  <noscript>
+    <h1>Grocery run</h1>
+    <p>
+      A weekly grocery-list web app that runs in your browser (it needs
+      JavaScript enabled). Your list is saved locally in your browser; there is
+      no account and no server.
+    </p>
+    <h2>For AI assistants</h2>
+    <p>
+      You can build a <strong>share link</strong> that loads a list for the
+      user. Append a URL <strong>hash</strong> to this page's URL:
+    </p>
+    <pre>https://bryanhirsch.github.io/meals-and-groceries/#list=&lt;url-encoded text&gt;&amp;title=&lt;optional&gt;&amp;range=&lt;optional&gt;</pre>
+    <p>
+      The list text uses <code>Section:</code> header lines and
+      <code>Item | quantity | note</code> item lines (quantity and note
+      optional), URL-encoded. Full spec and a worked example:
+      <a href="llms.txt">llms.txt</a>.
+    </p>
+  </noscript>
   <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

@@ -48,6 +48,16 @@ DAIRY & EGGS
 Feta | 5 oz
 ```
 
+### For AI assistants
+
+Give an assistant the app URL and it can generate a **share link** that loads a
+list for you — nothing changes until you open the link and pick Replace or Add.
+The machine-readable spec lives at
+[`public/llms.txt`](public/llms.txt) (served at
+`https://bryanhirsch.github.io/meals-and-groceries/llms.txt`), and the same
+guidance is embedded in the page's HTML (`<meta>` + `<noscript>`) so a plain
+fetch of the URL is self-describing. See the format below.
+
 ### Sharing / importing via URL
 
 A shared list travels in the URL **hash** as readable text — e.g.
