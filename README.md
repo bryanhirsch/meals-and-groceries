@@ -48,6 +48,16 @@ DAIRY & EGGS
 Feta | 5 oz
 ```
 
+### For AI assistants
+
+Give an assistant the app URL and it can generate a **share link** that loads a
+list for you — nothing changes until you open the link and pick Replace or Add.
+The machine-readable spec lives at
+[`public/llms.txt`](public/llms.txt) (served at
+`https://bryanhirsch.github.io/meals-and-groceries/llms.txt`), and the same
+guidance is embedded in the page's HTML (`<meta>` + `<noscript>`) so a plain
+fetch of the URL is self-describing. See the format below.
+
 ### Sharing / importing via URL
 
 A shared list travels in the URL **hash** as readable text — e.g.
@@ -56,6 +66,49 @@ such a link shows a banner to Replace or Add it; nothing is overwritten until yo
 choose. Claude can generate one of these links directly from a chat. The choice
 of the `#` fragment (over `?`) and readable text (over base64/JSON) is
 deliberate — see [ARCHITECTURE.md](ARCHITECTURE.md).
+
+#### Try it — example links
+
+Open these against the live site (they show the Replace/Add banner; nothing
+changes until you choose):
+
+- **Replace with a "Taco night" list** (3 sections, 6 items, with a title and date):
+  [open](https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0AAvocado+%7C+3%0ALime+%7C+2+%7C+for+the+crema%0ACilantro+%7C+1+bunch%0A%0AMeat%3A%0AGround+beef+%7C+1+lb%0A%0APantry%3A%0ATaco+shells+%7C+1+box%0ABlack+beans+%7C+1+can&title=Taco+night&range=Fri)
+
+  <details><summary>the link</summary>
+
+  ```
+  https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0AAvocado+%7C+3%0ALime+%7C+2+%7C+for+the+crema%0ACilantro+%7C+1+bunch%0A%0AMeat%3A%0AGround+beef+%7C+1+lb%0A%0APantry%3A%0ATaco+shells+%7C+1+box%0ABlack+beans+%7C+1+can&title=Taco+night&range=Fri
+  ```
+
+  decodes to:
+
+  ```
+  Produce:
+  Avocado | 3
+  Lime | 2 | for the crema
+  Cilantro | 1 bunch
+
+  Meat:
+  Ground beef | 1 lb
+
+  Pantry:
+  Taco shells | 1 box
+  Black beans | 1 can
+  ```
+
+  </details>
+
+- **Add a few items to the current list** (`mode=append`):
+  [open](https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0ABananas+%7C+1+bunch%0ASpinach+%7C+1+bag%0A%0ASnacks%3A%0ADark+chocolate+%7C+1+bar&mode=append)
+
+  <details><summary>the link</summary>
+
+  ```
+  https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0ABananas+%7C+1+bunch%0ASpinach+%7C+1+bag%0A%0ASnacks%3A%0ADark+chocolate+%7C+1+bar&mode=append
+  ```
+
+  </details>
 
 ## Changing the default list
 

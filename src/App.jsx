@@ -257,6 +257,12 @@ export default function App() {
         <button className="btn danger" onClick={clearList}>Clear list</button>
       </div>
 
+      <p className="ai-tip">
+        Tip: ask Claude (or any AI assistant) to turn a recipe or meal plan into a
+        share link for this app — point it at this page or its{' '}
+        <a href="llms.txt">llms.txt</a>.
+      </p>
+
       <details className="load">
         <summary>Load a new list</summary>
         <p className="hint">

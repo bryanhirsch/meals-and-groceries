@@ -1,0 +1,86 @@
+# Grocery run — instructions for AI assistants
+
+> A weekly grocery-list web app at https://bryanhirsch.github.io/meals-and-groceries/.
+> It runs entirely in the user's browser (React, no backend, no API, no login;
+> data is saved in the browser's localStorage). You cannot read or change the
+> user's list directly. What you CAN do is generate a **share link** that, when
+> the user opens it, offers to load a list you built for them.
+
+## How to help a user
+
+If a user asks you to make them a grocery list, build a meal plan into a list,
+or "add these to my grocery app", produce a **share link** using the format
+below and give it to them. When they open it, the app shows a banner with
+**Replace list**, **Add to list**, and **Dismiss** — nothing changes until they
+choose.
+
+## Share-link format
+
+Append a URL **hash** (the part after `#`) to the app URL:
+
+```
+https://bryanhirsch.github.io/meals-and-groceries/#list=<URL-encoded list text>&title=<optional>&range=<optional>&mode=<optional>
+```
+
+- The list lives in the URL **fragment (`#…`)**, NOT a query string (`?…`).
+- `list` (required): the list as plain text (grammar below), URL-encoded.
+- `title` (optional): the list's heading, URL-encoded. Omit to keep the user's.
+- `range` (optional): a date range or subtitle, URL-encoded.
+- `mode` (optional): `append` to hint "add to my current list" instead of
+  replacing. The banner always offers both actions regardless.
+
+### List text grammar (before URL-encoding)
+
+```
+Section name:
+Item | quantity | note
+Item | quantity
+Item
+
+Another section:
+Item | quantity | note
+```
+
+- One **section header per line, ending with a colon** (e.g. `Produce:`).
+- Each item on its own line under a header.
+- Use `|` to add a quantity and a note: `name | quantity | note`.
+  - `quantity` and `note` are optional. `Broccoli`, `Broccoli | 2 heads`, and
+    `Broccoli | 2 heads | for the quiche` are all valid.
+  - To give a note but no quantity, leave the middle empty: `Broccoli |  | note`.
+- Separate sections with a blank line (optional but tidy).
+
+### Encoding
+
+URL-encode the whole `list` value (e.g. JavaScript `encodeURIComponent`, or
+`urllib.parse.quote` in Python). Newlines become `%0A`, spaces `%20`, `|`
+`%7C`, `:` `%3A`. Encode `title` and `range` the same way.
+
+## Worked example
+
+List:
+
+```
+Produce:
+Broccoli | 2 heads | for the quiche
+Lemon | 1
+
+Dairy & Eggs:
+Feta | 5 oz
+```
+
+With `title=Weekend cooking` and `range=Sat – Sun`, the link is:
+
+```
+https://bryanhirsch.github.io/meals-and-groceries/#list=Produce%3A%0ABroccoli%20%7C%202%20heads%20%7C%20for%20the%20quiche%0ALemon%20%7C%201%0A%0ADairy%20%26%20Eggs%3A%0AFeta%20%7C%205%20oz&title=Weekend%20cooking&range=Sat%20%E2%80%93%20Sun
+```
+
+Opening it offers to load 3 items across 2 sections.
+
+## Notes and limits
+
+- This is a static, client-side app. You cannot check items off, read the
+  user's current list, or persist anything server-side — you only produce links.
+- The list travels in the URL hash, so it is never sent to any server (it stays
+  in the user's browser). Still, treat list contents as user data.
+- Keep links reasonably short; very long lists make unwieldy URLs.
+- Shared links do not carry checked/"done" state — a shared list arrives fresh.
