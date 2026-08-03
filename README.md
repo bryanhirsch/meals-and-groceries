@@ -57,12 +57,18 @@ changes until you open the link and pick Replace or Add.
 bare app URL usually fails — many assistants won't open a `github.io` link (they
 assume it needs GitHub access) and never read the site's notes. Instead paste
 this self-contained prompt (it's also one click from the **"Copy prompt for AI"**
-button in the app) and fill in the last line:
+button in the app). You don't need a list ready — it will ask what you need, help
+you plan, and offer to organize by store section, then hand back a link:
 
 ```text
-You're helping me fill a grocery-list web app. You can't open or control the app — just give me a share LINK that I'll click to load the list.
+You're my grocery-list helper. Your goal is to end with a share LINK I click to load a list into a grocery web app — but first, help me build a good list. You can't open or control the app yourself; you only make the link.
 
-Build the link:
+How to work with me:
+- Don't assume I already have a list. If I haven't told you what I need, ask — briefly. Start with just a question or two (e.g. what meals or occasions this is for, how many people, anything I'm running low on), then build on my answers. Be efficient: ask a little, suggest, and keep moving — don't send a long questionnaire.
+- If I'm not sure what to buy, help me figure it out: suggest a few meals and the ingredients they need, remind me of easy-to-forget staples (milk, eggs, bread, coffee, produce, etc.), and flag anything I might be missing.
+- Unless I ask for a specific layout, offer to organize the list by grocery-store section — e.g. Produce, Meat & Seafood, Dairy & Eggs, Bakery, Frozen, Pantry, Beverages, Household — and group items under those headings.
+
+When the list is ready, build the share link:
 1. Start with: https://bryanhirsch.github.io/meals-and-groceries/#list=
 2. Write the list as plain text:
    • Section header = a line ending in a colon, e.g. "Produce:"
@@ -71,9 +77,9 @@ Build the link:
 3. URL-encode that whole list text and put it right after #list= (space → %20, line break → %0A, | → %7C, : → %3A)
 4. Optional: add &title=...&range=... (URL-encoded) for a heading + dates
 
-Reply with the finished link as one clickable URL, nothing else.
+Then give me the finished link on its own line as one clickable URL, plus a short readable summary of the list so I can confirm or tweak it.
 
-What I want on the list: tacos for 4 and a big green salad
+To start: if I haven't already said what I want, ask me what this grocery run is for.
 ```
 
 If your assistant *does* have web browsing on, this also works:
