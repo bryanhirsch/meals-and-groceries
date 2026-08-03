@@ -10,10 +10,12 @@ permissions:
   pages: write
   id-token: write
 
-# Allow one concurrent deployment, cancelling in-progress runs.
+# Allow one concurrent deployment. Don't cancel a run already in progress —
+# let an in-flight production deploy finish rather than leave Pages mid-update
+# (matches GitHub's official Pages workflow).
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
