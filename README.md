@@ -53,8 +53,13 @@ fresh (dropping old checkmarks) instead of keeping stale saved state.
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` builds the app and publishes `dist/` to
-GitHub Pages on every push to `main`. One-time setup: in the repo,
-**Settings → Pages → Build and deployment → Source → GitHub Actions**.
+GitHub Pages on every push to `main`. The workflow self-enables Pages
+(`configure-pages` with `enablement: true`), so no manual setup is needed —
+the first successful run on `main` creates the site.
+
+If your account or org blocks programmatic enablement, enable it once by hand:
+**Settings → Pages → Build and deployment → Source → GitHub Actions**, then
+re-run the workflow.
 
 The Vite `base` path (`/meals-and-groceries/`) is set in
 [`vite.config.js`](vite.config.js). If you rename the repo or use a custom

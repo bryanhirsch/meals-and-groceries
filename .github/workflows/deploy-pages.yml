@@ -25,7 +25,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -35,7 +35,12 @@ jobs:
         run: npm run build
 
       - name: Configure Pages
+        # enablement: true creates the Pages site (build type "workflow") via the
+        # API if it doesn't exist yet, so the first deploy works without anyone
+        # having to flip the Pages source in repository settings by hand.
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
