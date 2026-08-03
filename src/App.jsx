@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_LIST, BLANK_SECTIONS } from './defaultList.js'
 import { loadState, saveState, clearStorage, uid } from './storage.js'
 import { parseList } from './parseList.js'
+import { readShareHash, buildShareUrl, mergeSections, stripHash } from './shareLink.js'
 import EditableText from './EditableText.jsx'
 import ItemForm from './ItemForm.jsx'
 import ItemRow from './ItemRow.jsx'
+import ShareBanner from './ShareBanner.jsx'
 
 export default function App() {
   const [state, setState] = useState(loadState)
@@ -12,10 +14,18 @@ export default function App() {
   const [addingTo, setAddingTo] = useState(null)   // section id with an open "add" form
   const [paste, setPaste] = useState('')
   const [toast, setToast] = useState('')
+  const [shared, setShared] = useState(null)       // pending list imported from the URL hash
   const toastTimer = useRef(null)
 
   // Persist on every change.
   useEffect(() => { saveState(state) }, [state])
+
+  // On first load, offer any list carried in the URL hash. We keep the hash
+  // until the user chooses, so a refresh re-offers it; the choice handlers
+  // strip it afterward.
+  useEffect(() => {
+    setShared(readShareHash(window.location.hash))
+  }, [])
 
   function showToast(msg) {
     setToast(msg)
@@ -97,24 +107,67 @@ export default function App() {
   function appendFromPaste() {
     const secs = parseList(paste)
     if (!secs.length) { showToast('Nothing to read in that text'); return }
-    setState((s) => {
-      const sections = s.sections.map((sec) => ({ ...sec, items: [...sec.items] }))
-      secs.forEach((ns) => {
-        const match = sections.find((sec) => sec.name.toLowerCase() === ns.name.toLowerCase())
-        if (match) match.items.push(...ns.items)
-        else sections.push(ns)
-      })
-      return { ...s, sections }
-    })
+    setState((s) => ({ ...s, sections: mergeSections(s.sections, secs) }))
     setPaste('')
     showToast('Items added')
   }
 
+  // --- share via URL ---
+  function applySharedReplace() {
+    if (!shared) return
+    setState((s) => ({
+      ...s,
+      title: shared.title || s.title,
+      range: shared.range || s.range,
+      sections: shared.sections,
+    }))
+    dismissShared()
+    showToast('Shared list loaded')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function applySharedAdd() {
+    if (!shared) return
+    setState((s) => ({ ...s, sections: mergeSections(s.sections, shared.sections) }))
+    dismissShared()
+    showToast('Shared items added')
+  }
+
+  function dismissShared() {
+    setShared(null)
+    stripHash()
+  }
+
+  async function copyShareLink() {
+    const total = state.sections.reduce((n, s) => n + s.items.length, 0)
+    if (!total) { showToast('Nothing to share yet'); return }
+    const url = buildShareUrl(state)
+    try {
+      await navigator.clipboard.writeText(url)
+      showToast('Share link copied')
+    } catch {
+      // Clipboard blocked (older browser / no permission) — show the link so
+      // the user can copy it by hand.
+      window.prompt('Copy this share link:', url)
+    }
+  }
+
   const allItems = state.sections.flatMap((s) => s.items)
   const doneCount = allItems.filter((i) => i.done).length
+  const sharedItemCount = shared ? shared.sections.reduce((n, s) => n + s.items.length, 0) : 0
 
   return (
     <div className="wrap">
+      {shared && (
+        <ShareBanner
+          itemCount={sharedItemCount}
+          sectionCount={shared.sections.length}
+          onReplace={applySharedReplace}
+          onAdd={applySharedAdd}
+          onDismiss={dismissShared}
+        />
+      )}
+
       <header className="mast">
         <div className="eyebrow">Weekly list</div>
         <h1>
@@ -199,6 +252,7 @@ export default function App() {
 
       <div className="tools">
         <button className="btn ghost" onClick={addSection}>Add a section</button>
+        <button className="btn ghost" onClick={copyShareLink}>Copy share link</button>
         <button className="btn ghost" onClick={uncheckAll}>Uncheck all</button>
         <button className="btn danger" onClick={clearList}>Clear list</button>
       </div>
