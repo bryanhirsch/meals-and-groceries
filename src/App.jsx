@@ -1,0 +1,230 @@
+import { useEffect, useRef, useState } from 'react'
+import { DEFAULT_LIST, BLANK_SECTIONS } from './defaultList.js'
+import { loadState, saveState, clearStorage, uid } from './storage.js'
+import { parseList } from './parseList.js'
+import EditableText from './EditableText.jsx'
+import ItemForm from './ItemForm.jsx'
+import ItemRow from './ItemRow.jsx'
+
+export default function App() {
+  const [state, setState] = useState(loadState)
+  const [editing, setEditing] = useState(null)     // item id currently being edited
+  const [addingTo, setAddingTo] = useState(null)   // section id with an open "add" form
+  const [paste, setPaste] = useState('')
+  const [toast, setToast] = useState('')
+  const toastTimer = useRef(null)
+
+  // Persist on every change.
+  useEffect(() => { saveState(state) }, [state])
+
+  function showToast(msg) {
+    setToast(msg)
+    clearTimeout(toastTimer.current)
+    toastTimer.current = setTimeout(() => setToast(''), 2400)
+  }
+
+  // --- item + section mutations (all immutable updates) ---
+  const mapSections = (fn) => setState((s) => ({ ...s, sections: fn(s.sections) }))
+
+  function toggleItem(itemId) {
+    mapSections((secs) =>
+      secs.map((sec) => ({
+        ...sec,
+        items: sec.items.map((i) => (i.id === itemId ? { ...i, done: !i.done } : i)),
+      })),
+    )
+  }
+
+  function saveItem(itemId, values) {
+    mapSections((secs) =>
+      secs.map((sec) => ({
+        ...sec,
+        items: sec.items.map((i) => (i.id === itemId ? { ...i, ...values } : i)),
+      })),
+    )
+    setEditing(null)
+  }
+
+  function deleteItem(itemId) {
+    mapSections((secs) => secs.map((sec) => ({ ...sec, items: sec.items.filter((i) => i.id !== itemId) })))
+    setEditing(null)
+  }
+
+  function addItem(sectionId, values) {
+    mapSections((secs) =>
+      secs.map((sec) =>
+        sec.id === sectionId ? { ...sec, items: [...sec.items, { id: uid(), done: false, ...values }] } : sec,
+      ),
+    )
+    // keep the form open so several items can be added in a row
+  }
+
+  function renameSection(sectionId, name) {
+    mapSections((secs) => secs.map((sec) => (sec.id === sectionId ? { ...sec, name: name || 'Section' } : sec)))
+  }
+
+  function addSection() {
+    const name = window.prompt('Name of the new section')
+    if (!name) return
+    mapSections((secs) => [...secs, { id: uid(), name: name.trim(), items: [] }])
+  }
+
+  function uncheckAll() {
+    mapSections((secs) => secs.map((sec) => ({ ...sec, items: sec.items.map((i) => ({ ...i, done: false })) })))
+    showToast('Everything unchecked')
+  }
+
+  function clearList() {
+    if (!window.confirm('Clear every item? The section headers stay so you can fill it again.')) return
+    setState((s) => ({
+      ...s,
+      title: 'Grocery run',
+      range: '',
+      sections: BLANK_SECTIONS.map((n) => ({ id: uid(), name: n, items: [] })),
+    }))
+    showToast('List cleared')
+  }
+
+  function replaceFromPaste() {
+    const secs = parseList(paste)
+    if (!secs.length) { showToast('Nothing to read in that text'); return }
+    setState((s) => ({ ...s, sections: secs }))
+    setPaste('')
+    showToast('New list loaded')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function appendFromPaste() {
+    const secs = parseList(paste)
+    if (!secs.length) { showToast('Nothing to read in that text'); return }
+    setState((s) => {
+      const sections = s.sections.map((sec) => ({ ...sec, items: [...sec.items] }))
+      secs.forEach((ns) => {
+        const match = sections.find((sec) => sec.name.toLowerCase() === ns.name.toLowerCase())
+        if (match) match.items.push(...ns.items)
+        else sections.push(ns)
+      })
+      return { ...s, sections }
+    })
+    setPaste('')
+    showToast('Items added')
+  }
+
+  const allItems = state.sections.flatMap((s) => s.items)
+  const doneCount = allItems.filter((i) => i.done).length
+
+  return (
+    <div className="wrap">
+      <header className="mast">
+        <div className="eyebrow">Weekly list</div>
+        <h1>
+          <EditableText
+            value={state.title}
+            ariaLabel="List title"
+            onCommit={(v) => setState((s) => ({ ...s, title: v || 'Grocery run' }))}
+          />
+        </h1>
+        <div className="range">
+          for{' '}
+          <EditableText
+            value={state.range}
+            ariaLabel="Date range"
+            onCommit={(v) => setState((s) => ({ ...s, range: v }))}
+          />
+        </div>
+      </header>
+
+      <div className="tally"><b>{doneCount} of {allItems.length}</b> <span>in the cart</span></div>
+      <div className="meter">
+        <span style={{ width: allItems.length ? `${(doneCount / allItems.length) * 100}%` : '0%' }} />
+      </div>
+
+      <main>
+        {state.sections.length === 0 ? (
+          <p className="empty">Nothing here yet. Add a section below, or paste a list in.</p>
+        ) : (
+          state.sections.map((sec) => {
+            const secDone = sec.items.filter((i) => i.done).length
+            const complete = sec.items.length > 0 && secDone === sec.items.length
+            return (
+              <section key={sec.id}>
+                <div className="sec-head">
+                  <EditableText
+                    className="sec-name"
+                    value={sec.name}
+                    ariaLabel="Section name"
+                    onCommit={(v) => renameSection(sec.id, v)}
+                  />
+                  <span className={'chip' + (complete ? ' done' : '')}>{secDone}/{sec.items.length}</span>
+                </div>
+                <ul>
+                  {sec.items.map((item) =>
+                    editing === item.id ? (
+                      <li key={item.id}>
+                        <ItemForm
+                          initial={item}
+                          submitLabel="Save"
+                          onSave={(v) => saveItem(item.id, v)}
+                          onCancel={() => setEditing(null)}
+                          onDelete={() => deleteItem(item.id)}
+                        />
+                      </li>
+                    ) : (
+                      <ItemRow
+                        key={item.id}
+                        item={item}
+                        onToggle={() => toggleItem(item.id)}
+                        onEdit={() => { setEditing(item.id); setAddingTo(null) }}
+                      />
+                    ),
+                  )}
+                  {addingTo === sec.id && (
+                    <li>
+                      <ItemForm
+                        submitLabel="Add item"
+                        onSave={(v) => addItem(sec.id, v)}
+                        onCancel={() => setAddingTo(null)}
+                      />
+                    </li>
+                  )}
+                </ul>
+                <button className="addline" onClick={() => { setAddingTo(sec.id); setEditing(null) }}>
+                  + Add an item
+                </button>
+              </section>
+            )
+          })
+        )}
+      </main>
+
+      <div className="tools">
+        <button className="btn ghost" onClick={addSection}>Add a section</button>
+        <button className="btn ghost" onClick={uncheckAll}>Uncheck all</button>
+        <button className="btn danger" onClick={clearList}>Clear list</button>
+      </div>
+
+      <details className="load">
+        <summary>Load a new list</summary>
+        <p className="hint">
+          Paste a list below and choose Replace list. One section header per line in CAPS or ending in a colon;
+          items underneath, one per line. Use <code>|</code> to add a quantity and a note:{' '}
+          <code>Broccoli | 2 heads | one for the quiche</code>
+        </p>
+        <textarea
+          value={paste}
+          onChange={(e) => setPaste(e.target.value)}
+          placeholder={'PRODUCE\nBroccoli | 2 heads | one for the quiche\nLemon | 1\n\nDAIRY & EGGS\nFeta | 5 oz'}
+        />
+        <div className="acts" style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button className="btn" onClick={replaceFromPaste}>Replace list</button>
+          <button className="btn ghost" onClick={appendFromPaste}>Add to list</button>
+        </div>
+      </details>
+
+      <div className={'toast' + (toast ? ' up' : '')}>{toast}</div>
+    </div>
+  )
+}
+
+// Re-exported for potential tooling / tests.
+export { DEFAULT_LIST, clearStorage }

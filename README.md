@@ -1,79 +1,78 @@
 # Grocery run
 
-A single-file, password-gated weekly grocery list, hosted on GitHub Pages.
+A weekly grocery list web app — check items off as you shop, edit inline, and
+load a new list by pasting text. Built with **React + Vite** and deployed to
+**GitHub Pages** on every merge to `main`.
 
-Open the site, unlock it, and check off items as you shop. The list, your
-checkmarks, and the "stay unlocked" flag are all stored locally in your
-browser — nothing is sent anywhere.
+Your list and checkmarks live in the browser's `localStorage`; nothing is sent
+anywhere, and there's no login.
 
-## Live site
+**Live site:** https://bryanhirsch.github.io/meals-and-groceries/
 
-Once GitHub Pages is enabled (see below), the app is served at:
+## Quick start
 
+```sh
+npm install      # install dependencies
+npm run dev      # start the dev server (http://localhost:5173/meals-and-groceries/)
+npm run build    # production build → dist/
+npm run preview  # serve the production build locally
 ```
-https://<your-username>.github.io/meals-and-groceries/
-```
+
+Requires Node 20+.
 
 ## Features
 
 - **Check off items** by tapping a row (keyboard: focus a row, press Space/Enter).
-- **Progress meter** and per-section counts update as you go.
-- **Edit inline** — item name, quantity, and note via the pencil icon.
-- **Add / delete items**, add sections, rename the title, date range, and sections in place.
-- **Load a new list** by pasting text: one section header per line (in CAPS or
-  ending with `:`), items underneath. Use `|` for quantity and note, e.g.
-  `Broccoli | 2 heads | one for the quiche`. Replace or append.
-- **Uncheck all**, **Clear list**, and **Lock** tools.
-- **Password gate** with an optional "stay unlocked on this device" toggle.
-- State persists across reloads via `localStorage`.
+- **Progress meter** and per-section counts.
+- **Edit inline** — name, quantity, and note via the pencil icon; add or delete items.
+- **Add / rename sections**; edit the title and date range in place.
+- **Load a new list** by pasting text — Replace or Add to the current list.
+- **Uncheck all** and **Clear list**.
+- **Persists** across reloads via `localStorage`; **Clear list** wipes the saved list.
 
-## How it works
+### Pasting a list
 
-The whole app is `index.html` — HTML, CSS, and JavaScript in one file, no build
-step and no dependencies (the only external requests are Google Fonts, which
-degrade gracefully to system fonts if blocked).
+One section header per line (in CAPS or ending with `:`), items underneath.
+Use `|` to add a quantity and a note:
 
-The original was built as a Claude artifact that used the Claude app's async
-`window.storage` API. For the browser, `index.html` includes a small shim that
-backs `window.storage` with `localStorage` using the same async shape, so every
-feature behaves identically outside the Claude app.
+```
+PRODUCE
+Broccoli | 2 heads | one for the quiche
+Lemon | 1
 
-### Password
-
-The gate compares a SHA-256 hash of the entered password against `PW_HASH` in
-`index.html`. To change the password, replace `PW_HASH` with the hash of your
-new password (lowercased):
-
-```js
-// in the browser console:
-crypto.subtle.digest("SHA-256", new TextEncoder().encode("yourpassword"))
-  .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("")));
+DAIRY & EGGS
+Feta | 5 oz
 ```
 
-Note: this is a light convenience gate, not real security — anyone can read the
-page source. Don't put anything sensitive behind it.
+## Changing the default list
 
-### Changing the weekly list
+Edit `DEFAULT_LIST` in [`src/defaultList.js`](src/defaultList.js). Bump its
+`listId` whenever you change the items so returning visitors load the new list
+fresh (dropping old checkmarks) instead of keeping stale saved state.
 
-Edit the `DEFAULT_LIST` object in `index.html`. Bump its `listId` whenever the
-list changes so returning visitors load the new week fresh (dropping the old
-checkmarks) instead of keeping stale saved state.
+## Deployment
 
-## Enabling GitHub Pages
+`.github/workflows/deploy-pages.yml` builds the app and publishes `dist/` to
+GitHub Pages on every push to `main`. One-time setup: in the repo,
+**Settings → Pages → Build and deployment → Source → GitHub Actions**.
 
-This repo ships a workflow at `.github/workflows/deploy-pages.yml` that
-publishes the site on every push to `main`. To turn it on:
+The Vite `base` path (`/meals-and-groceries/`) is set in
+[`vite.config.js`](vite.config.js). If you rename the repo or use a custom
+domain, update it there (or build with `BASE_PATH=/`).
 
-1. In the repository, go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main` (or re-run the workflow) — the deploy job publishes the site
-   and prints the URL.
+## Project structure
 
-## Running locally
-
-Just open `index.html` in Chrome, or serve the folder:
-
-```sh
-python3 -m http.server 8000
-# then visit http://localhost:8000/
+```
+index.html            # Vite entry
+vite.config.js        # base path + React plugin
+src/
+  main.jsx            # React root
+  App.jsx             # app state, persistence, layout
+  ItemRow.jsx         # a single item row
+  ItemForm.jsx        # add / edit form
+  EditableText.jsx    # inline-editable title, range, section names
+  parseList.js        # paste-in text parser
+  storage.js          # localStorage load / save / clear
+  defaultList.js      # the starting list
+  styles.css          # all styles
 ```
