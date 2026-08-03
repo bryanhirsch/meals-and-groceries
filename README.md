@@ -16,9 +16,10 @@ npm install      # install dependencies
 npm run dev      # start the dev server (http://localhost:5173/meals-and-groceries/)
 npm run build    # production build → dist/
 npm run preview  # serve the production build locally
+npm run test:e2e # build, then run the Playwright end-to-end tests
 ```
 
-Requires Node 20+.
+Requires Node 22+.
 
 ## Features
 
@@ -27,6 +28,9 @@ Requires Node 20+.
 - **Edit inline** — name, quantity, and note via the pencil icon; add or delete items.
 - **Add / rename sections**; edit the title and date range in place.
 - **Load a new list** by pasting text — Replace or Add to the current list.
+- **Share via link** — **Copy share link** puts the current list in a URL; opening
+  that link offers to Replace or Add it. Great for handing a list to someone else
+  or having Claude generate one.
 - **Uncheck all** and **Clear list**.
 - **Persists** across reloads via `localStorage`; **Clear list** wipes the saved list.
 
@@ -44,22 +48,39 @@ DAIRY & EGGS
 Feta | 5 oz
 ```
 
+### Sharing / importing via URL
+
+A shared list travels in the URL **hash** as readable text — e.g.
+`…/#list=Produce%3A%0ABroccoli%20%7C%202%20heads&title=Camping%20trip`. Opening
+such a link shows a banner to Replace or Add it; nothing is overwritten until you
+choose. Claude can generate one of these links directly from a chat. The choice
+of the `#` fragment (over `?`) and readable text (over base64/JSON) is
+deliberate — see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Changing the default list
 
 Edit `DEFAULT_LIST` in [`src/defaultList.js`](src/defaultList.js). Bump its
 `listId` whenever you change the items so returning visitors load the new list
 fresh (dropping old checkmarks) instead of keeping stale saved state.
 
+## Tests
+
+End-to-end tests (Playwright) live in [`tests/`](tests/) and cover the core app
+plus URL import/export. Run them with `npm run test:e2e`. They also run in CI on
+every pull request (`.github/workflows/test.yml`).
+
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` builds the app and publishes `dist/` to
-GitHub Pages on every push to `main`. The workflow self-enables Pages
-(`configure-pages` with `enablement: true`), so no manual setup is needed —
-the first successful run on `main` creates the site.
+GitHub Pages on every push to `main`.
 
-If your account or org blocks programmatic enablement, enable it once by hand:
-**Settings → Pages → Build and deployment → Source → GitHub Actions**, then
-re-run the workflow.
+**One-time setup (required):** enable Pages via **Settings → Pages → Build and
+deployment → Source → GitHub Actions**. The workflow also sets
+`configure-pages` with `enablement: true` to try to create the site
+automatically, but the default Actions `GITHUB_TOKEN` cannot create a Pages
+site in this repo (the API returns *"Resource not accessible by integration"*),
+so the manual toggle above is needed for the first deploy. After that, every
+push to `main` redeploys automatically.
 
 The Vite `base` path (`/meals-and-groceries/`) is set in
 [`vite.config.js`](vite.config.js). If you rename the repo or use a custom
@@ -70,14 +91,19 @@ domain, update it there (or build with `BASE_PATH=/`).
 ```
 index.html            # Vite entry
 vite.config.js        # base path + React plugin
+playwright.config.js  # e2e test config
+ARCHITECTURE.md       # key decisions (hash vs query, readable vs JSON, …)
 src/
   main.jsx            # React root
   App.jsx             # app state, persistence, layout
   ItemRow.jsx         # a single item row
   ItemForm.jsx        # add / edit form
   EditableText.jsx    # inline-editable title, range, section names
+  ShareBanner.jsx     # "shared list ready" import banner
   parseList.js        # paste-in text parser
+  shareLink.js        # encode / decode a list in the URL hash
   storage.js          # localStorage load / save / clear
   defaultList.js      # the starting list
   styles.css          # all styles
+tests/                # Playwright e2e specs
 ```
