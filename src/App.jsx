@@ -270,8 +270,9 @@ export default function App() {
 
       <div className="ai-tip">
         <p>
-          Want an AI to build your list? Copy the ready-made prompt, paste it into
-          Claude or ChatGPT, and add what you want — it hands back a link you open here.
+          Not sure what to buy, or want help planning? Copy the prompt and paste it
+          into Claude or ChatGPT — it&rsquo;ll ask what you need, help you build the
+          list (organized by store section), and hand back a link you open here.
         </p>
         <button className="btn ghost" onClick={copyAiPrompt}>Copy prompt for AI</button>
         <span className="ai-tip-note">

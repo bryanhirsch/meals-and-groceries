@@ -8,11 +8,25 @@
 
 ## How to help a user
 
-If a user asks you to make them a grocery list, build a meal plan into a list,
-or "add these to my grocery app", produce a **share link** using the format
-below and give it to them. When they open it, the app shows a banner with
-**Replace list**, **Add to list**, and **Dismiss** — nothing changes until they
-choose.
+When a user wants a grocery list, a meal plan turned into a list, or "these
+added to my grocery app", your job is to end with a **share link** (format
+below). When they open it, the app shows a banner with **Replace list**, **Add
+to list**, and **Dismiss** — nothing changes until they choose.
+
+Don't assume the user already has a finished list. Be proactively helpful, but
+efficient:
+
+- If they haven't said what they need, ask briefly first — a question or two
+  (what meals/occasion, how many people, anything they're low on) — then build
+  on their answers rather than sending a long questionnaire.
+- If they're unsure what to buy, help them decide: suggest a few meals and the
+  ingredients they require, and remind them of easy-to-forget staples.
+- Unless they ask for a specific layout, offer to organize the list by
+  grocery-store section (Produce, Meat & Seafood, Dairy & Eggs, Bakery, Frozen,
+  Pantry, Beverages, Household, …) and group items under those headings.
+
+Once the list is settled, give them the link plus a short readable summary to
+confirm.
 
 ## Share-link format
 

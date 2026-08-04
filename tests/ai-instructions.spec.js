@@ -82,6 +82,8 @@ test.describe('AI-assistant instructions', () => {
     expect(clip).toContain('https://bryanhirsch.github.io/meals-and-groceries/#list=')
     expect(clip).toContain('Name | quantity | note')
     expect(clip).toContain('%0A')
-    expect(clip).toContain('What I want on the list:')
+    // …and it drives a helpful conversation rather than assuming a ready list.
+    expect(clip).toContain("Don't assume I already have a list")
+    expect(clip).toContain('grocery-store section')
   })
 })
